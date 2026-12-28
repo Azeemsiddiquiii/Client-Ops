@@ -1,0 +1,57 @@
+x-api: &api
+  build: ./backend
+  image: clientops-api:dev
+  environment:
+    POSTGRES_PASSWORD_FILE: /run/config/password
+    DEMO: ${DEMO:-true}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  volumes: [config:/run/config:ro]
+
+services:
+  init:
+    image: postgres:17-alpine
+    environment:
+      CUSTOM_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes: [config:/run/config]
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        if [ ! -s /run/config/password ]; then
+          echo "$${CUSTOM_PASSWORD:-$$(head -c 36 /dev/urandom | base64)}" > /run/config/password
+        fi
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: clientops
+      POSTGRES_DB: clientops
+      POSTGRES_PASSWORD_FILE: /run/config/password
+    depends_on:
+      init: {condition: service_completed_successfully}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - config:/run/config:ro
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","clientops"]
+      interval: 3s
+      retries: 30
+  migrate:
+    <<: *api
+    depends_on:
+      postgres: {condition: service_healthy}
+    command: ["sh","-ec","alembic upgrade head && python seed.py"]
+  backend:
+    <<: *api
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready')"]
+      interval: 5s
+      retries: 20
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:${APP_PORT:-8080}:8080"]
+    depends_on:
+      backend: {condition: service_healthy}
+volumes:
+  pgdata:
+  config:

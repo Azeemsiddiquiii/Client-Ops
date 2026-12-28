@@ -1,0 +1,67 @@
+NAME                            READY   STATUS      RESTARTS   AGE    IP           NODE        NOMINATED NODE   READINESS GATES
+pod/backend-5574b44fc4-vzw7n    1/1     Running     0          79s    10.244.0.5   clientops   <none>           <none>
+pod/frontend-7f688f6dc7-9w9gp   1/1     Running     0          79s    10.244.0.6   clientops   <none>           <none>
+pod/migrate-101-c6k9j           0/1     Completed   0          2m9s   10.244.0.4   clientops   <none>           <none>
+pod/postgres-0                  1/1     Running     0          4m5s   10.244.0.3   clientops   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE    SELECTOR
+service/backend    ClusterIP   10.111.116.20    <none>        8000/TCP   79s    app=backend
+service/frontend   ClusterIP   10.104.190.209   <none>        8080/TCP   79s    app=frontend
+service/postgres   ClusterIP   None             <none>        5432/TCP   4m5s   app=postgres
+
+NAME                                   STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+persistentvolumeclaim/clientops-data   Bound    pvc-142a979f-a8e0-4122-aa5c-25c0609856b3   2Gi        RWO            standard       <unset>                 4m5s   Filesystem
+NAME                        IMAGE                                            ID
+backend-5574b44fc4-vzw7n    docker.io/azeemsq2004/clientops-backend:1.0.1    docker.io/azeemsq2004/clientops-backend@sha256:3a24bf808b2da05037c4f6ba1f1e3e8f2982f09b5f6aae74d28efd2010d9ad89
+frontend-7f688f6dc7-9w9gp   docker.io/azeemsq2004/clientops-frontend:1.0.0   docker.io/azeemsq2004/clientops-frontend@sha256:3887b2762b1d1e956c4bb1975ee7c32ffd08d64b99e8a6195765cdedcaa735fd
+migrate-101-c6k9j           docker.io/azeemsq2004/clientops-backend:1.0.1    docker.io/azeemsq2004/clientops-backend@sha256:3a24bf808b2da05037c4f6ba1f1e3e8f2982f09b5f6aae74d28efd2010d9ad89
+postgres-0                  postgres:17-alpine                               docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+pod "backend-5574b44fc4-vzw7n" deleted from clientops namespace
+Waiting for deployment "backend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "backend" successfully rolled out
+Self-healing: backend-5574b44fc4-vzw7n -> backend-5574b44fc4-99m67
+deployment.apps/backend scaled
+Waiting for deployment "backend" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "backend" rollout to finish: 2 of 3 updated replicas are available...
+deployment "backend" successfully rolled out
+NAME                       READY   STATUS    RESTARTS   AGE
+backend-5574b44fc4-8h8sw   1/1     Running   0          9s
+backend-5574b44fc4-99m67   1/1     Running   0          17s
+backend-5574b44fc4-wsqp9   1/1     Running   0          9s
+deployment.apps/backend scaled
+deployment "backend" successfully rolled out
+deployment.apps/frontend image updated
+Waiting for deployment "frontend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "frontend" rollout to finish: 1 old replicas are pending termination...
+deployment "frontend" successfully rolled out
+deployment.apps/frontend
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+NAME                        READY   STATUS        RESTARTS   AGE    IP            NODE        NOMINATED NODE   READINESS GATES
+frontend-7f688f6dc7-9w9gp   1/1     Terminating   0          102s   10.244.0.6    clientops   <none>           <none>
+frontend-7fb9b859b8-c2j99   1/1     Running       0          5s     10.244.0.10   clientops   <none>           <none>
+pod "postgres-0" deleted from clientops namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+pod/postgres-0 condition met
+Same database 7724231780092756009, new pod 565cfa16-64a0-415f-8d31-80cdd3d2f720
+ version_num
+--------------
+ 6d39819acbbc
+(1 row)
+
+NAME                            READY   STATUS      RESTARTS   AGE
+pod/backend-5574b44fc4-99m67    1/1     Running     0          26s
+pod/frontend-7fb9b859b8-c2j99   1/1     Running     0          8s
+pod/migrate-101-c6k9j           0/1     Completed   0          2m35s
+pod/postgres-0                  1/1     Running     0          2s
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/backend    ClusterIP   10.111.116.20    <none>        8000/TCP   105s
+service/frontend   ClusterIP   10.104.190.209   <none>        8080/TCP   105s
+service/postgres   ClusterIP   None             <none>        5432/TCP   4m31s
+
+NAME                                   STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/clientops-data   Bound    pvc-142a979f-a8e0-4122-aa5c-25c0609856b3   2Gi        RWO            standard       <unset>                 4m31s

@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+test("admin dashboard and persistent task movement", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await page.goto("/");
+  await page.getByText("Admin demo").click();
+  await expect(page.getByText("Total clients")).toBeVisible();
+  await page.waitForTimeout(1100);
+  await page.screenshot({ path: "test-results/desktop.png", fullPage: true });
+  await page.getByTitle("Tasks", { exact: true }).click();
+  const name = "QA item " + Date.now();
+  await page.getByText("New task", { exact: true }).click();
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Deadline").fill("2031-05-06");
+  await page.getByText("Create task").click();
+  const handle = page.getByLabel("Move " + name);
+  await expect(handle).toBeVisible();
+  const target = page.locator(".column").nth(1);
+  const from = (await handle.boundingBox())!;
+  const to = (await target.boundingBox())!;
+  await page.mouse.move(from.x + 6, from.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 55, to.y + 70, { steps: 18 });
+  const saved = page.waitForResponse((r) => r.request().method() === "PUT");
+  await page.mouse.up();
+  expect((await saved).ok()).toBeTruthy();
+  await page.reload();
+  await page.getByTitle("Tasks", { exact: true }).click();
+  await target.getByText(name, { exact: true }).click();
+  await page.getByText("Delete", { exact: true }).click();
+  await page.getByText("Confirm deletion").click();
+  await expect(handle).toHaveCount(0);
+  await page.getByLabel("Account menu").click();
+  await page.getByText("Sign out").click();
+  await expect(page.getByText("Welcome back")).toBeVisible();
+});
+test("phone layout, theme and employee role", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByText("Employee demo").click();
+  await page.getByLabel("Change theme").click();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: "test-results/mobile.png", fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.getByLabel("Open navigation").click();
+  await page.getByTitle("Clients", { exact: true }).click();
+  await expect(page.getByPlaceholder("Search clients…")).toBeVisible();
+  await expect(page.getByText("New client")).toHaveCount(0);
+});

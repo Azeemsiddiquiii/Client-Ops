@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: migrate-101}
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: docker.io/azeemsq2004/clientops-backend:1.0.1
+          imagePullPolicy: Always
+          command: ["alembic","upgrade","head"]
+          envFrom:
+            - configMapRef: {name: clientops-config}
+            - secretRef: {name: clientops-db}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
